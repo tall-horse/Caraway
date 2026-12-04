@@ -10,6 +10,9 @@ public class TestCommandCentre : MonoBehaviour
     private GameObject _previewTile = null;
     [SerializeField] private Material previewMaterial = null;
 
+    // Track rotation state - stores the current turn count (0-5) for 60° increments
+    private int _currentRotation = 0;
+
     private void Awake()
     {
         _hexBoard = FindAnyObjectByType<HexBoard>();
@@ -17,29 +20,69 @@ public class TestCommandCentre : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyUp(KeyCode.Alpha1))
+        // Key '1' - select/cancel tile to start aiming where to place it
+        if (_isInPlacingMode == false && Input.GetKeyDown(KeyCode.Alpha1))
         {
-            if (_isInPlacingMode == true)
-                return;
-            _isInPlacingMode = true;
-            _tileToPlace = _tiles[0];
-            _previewTile = Instantiate(_tileToPlace.gameObject, Vector3.zero, Quaternion.identity);
-            ApplyPreviewMaterial(_previewTile, previewMaterial);
-        }
-
-        if (Input.GetMouseButtonUp(0))
-        {
-            Vector2Int cell = GetCellUnderMouse();
-            if (_tileToPlace != null)
+            if (_isInPlacingMode == false)
             {
-                _hexBoard.PlaceTile(_tileToPlace.gameObject, cell, 0);
-                Destroy(_previewTile);
-                _tileToPlace = null;
-                _previewTile = null;
+                Debug.Log("start aiming");
+                _isInPlacingMode = true;
+                _tileToPlace = _tiles[0];
+
+                // Keep track of rotation starting from 0
+                _currentRotation = 0;
+
+                Vector3 position = HexBoard.CellToLocal(GetCellUnderMouse());
+                _previewTile = Instantiate(_tileToPlace.gameObject, position, Quaternion.identity);
+                ApplyPreviewMaterial(_previewTile, previewMaterial);
+            }
+            else
+            {
+                Debug.Log("stop aiming");
                 _isInPlacingMode = false;
+                _tileToPlace = null;
+
+                // Destroy preview if still exists
+                if (_previewTile != null)
+                {
+                    Destroy(_previewTile);
+                    _previewTile = null;
+                    _currentRotation = 0;
+                }
             }
         }
 
+        // Rotate on right-click while in placing mode (button 1 = right click)
+        if (_previewTile != null && _isInPlacingMode)
+        {
+            if (Input.GetMouseButtonDown(1))
+            {
+                _currentRotation = (_currentRotation + 1) % 6;
+
+                Vector3 position = HexBoard.CellToLocal(GetCellUnderMouse());
+                _previewTile.transform.position = position;
+                _previewTile.transform.rotation = Quaternion.Euler(0, _currentRotation * 60f, 0);
+            }
+        }
+
+        // Left-click placement (button 0) - place the tile with the rotation you chose
+        if (_tileToPlace != null)
+        {
+            if (Input.GetMouseButtonDown(0))
+            {
+                Vector2Int cell = GetCellUnderMouse();
+                _hexBoard.PlaceTile(_tileToPlace.gameObject, cell, _currentRotation);
+                Destroy(_previewTile);
+
+                // Reset state after placement
+                _previewTile = null;
+                _tileToPlace = null;
+                _isInPlacingMode = false;
+                _currentRotation = 0;
+            }
+        }
+
+        // Keep preview at mouse position while hovering
         if (_previewTile != null)
         {
             Vector2Int cell = GetCellUnderMouse();

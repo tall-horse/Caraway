@@ -87,7 +87,7 @@ namespace OddJelly.CarvedKingdoms
         {
             var go = Instantiate(prefab, transform);
             go.transform.localPosition = CellToLocal(cell);
-            go.transform.localRotation = Turn(turn);
+            go.transform.localRotation = Turn(turn * -1);
             if (side != CarvedTeam.Side.Neutral)
             {
                 var team = go.GetComponent<CarvedTeam>();
