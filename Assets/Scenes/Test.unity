@@ -625,7 +625,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TestCommandCentre
   _tiles:
-  - {fileID: 1437356127782762120, guid: a2dea58d6e68a2c42ad98cf8683365b9, type: 3}
+  - {fileID: 1437356127782762120, guid: be1f8f9d3a4a89849bb3cfb5b1f00470, type: 3}
+  previewMaterial: {fileID: 0}
 --- !u!4 &2023277843
 Transform:
   m_ObjectHideFlags: 0
